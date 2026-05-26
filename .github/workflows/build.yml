@@ -1,0 +1,36 @@
+name: Build TelemetriaBrasil DLL
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Build Release x64
+        run: |
+          msbuild scs-telemetry/vs2012/scs-telemetry.sln `
+            /p:Configuration=Release `
+            /p:Platform=x64 `
+            /p:PlatformToolset=v143
+
+      - name: Rename DLL
+        run: |
+          Copy-Item "scs-telemetry/vs2012/Release/scs-telemetry.dll" `
+                    "TelemetriaBrasil.dll"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TelemetriaBrasil-DLL
+          path: TelemetriaBrasil.dll
+          retention-days: 30
